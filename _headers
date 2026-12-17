@@ -1,3 +1,3 @@
-# Keep the temporary *.pages.dev address out of search engines. The real domain is not affected.
+# Endereco temporario do Cloudflare: nao indexar
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
