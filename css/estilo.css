@@ -102,3 +102,18 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:1
 footer .fg a{padding:6px 0;margin:0}
 input,textarea,select{font-size:16px}
 }
+
+/* ---- Revisão: sem carimbos nas fotos, botões iguais, tabelas empilhadas ---- */
+.ph::after,.slide::after{display:none!important}
+.aud a{background:#2f6b4a!important}
+.sub{position:relative}
+@media(max-width:800px){
+header .w{flex-wrap:wrap}.logo{max-width:calc(100% - 96px)}.logo span{font-size:13.5px}
+.sub::after{content:"";position:absolute;right:0;top:0;bottom:0;width:44px;background:linear-gradient(90deg,rgba(47,107,74,0),#2f6b4a 80%);pointer-events:none}
+.card a.btn{padding:11px 22px;display:inline-block}
+table.pilha{display:block;overflow:visible;background:none}table.pilha tr:first-child:has(th){display:none}
+table.pilha tr{display:block;background:#fff;border:1px solid #e3e0d6;margin:0 0 12px;padding:6px 0}
+table.pilha td{display:grid;grid-template-columns:42% 1fr;gap:10px;border:0;padding:6px 14px}
+table.pilha td::before{content:attr(data-label);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#666;font-weight:600}
+}
+@media(max-width:800px){.sub{display:none}}
