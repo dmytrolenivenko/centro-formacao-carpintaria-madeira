@@ -1152,32 +1152,38 @@ table.plano tr.sec th:last-child {
   text-transform: none;
 }
 
-/* Rodapé: logótipos do IEFP e da DGERT, cada um liga ao site oficial */
+/* Rodapé: faixa clara no fim com os logótipos do IEFP e da DGERT (cada um liga ao site oficial) */
+footer:has(.fp) {
+  padding-bottom: 0;
+}
+
 footer .fp {
+  margin-top: 18px;
+  padding: 14px 0;
+  background: #fff;
+}
+
+footer .fp .w {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  align-items: center;
+  gap: 32px;
 }
 
 footer .fp a {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  border-radius: 6px;
-  padding: 8px 14px;
+  display: block;
+  border-radius: 4px;
 }
 
 footer .fp img {
   display: block;
   width: auto;
-  height: 56px;
+  height: 40px;
 }
 
-footer .fp a:hover,
 footer .fp a:focus-visible {
-  outline: 2px solid #cfe3d4;
-  outline-offset: 2px;
+  outline: 2px solid #24402f;
+  outline-offset: 4px;
 }
 
 /* Títulos das colunas do rodapé */
