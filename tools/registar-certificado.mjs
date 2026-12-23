@@ -38,7 +38,7 @@ const perguntas = [
   "Tipo (Diploma ou Certificado) [Diploma]: ",
   "Qualificação [Carpintaria e Marcenaria]: ",
   "Nível do QNQ (0 se não tiver) [4]: ",
-  "Carga horária em horas (ex.: 3200; opcional): ",
+  "Carga horária em horas (ex.: 3775; opcional): ",
   "Ano de início (ex.: 2009): ",
   "Ano de fim (ex.: 2012): ",
   "Ano letivo de conclusão (ex.: 2011/2012; opcional): ",
