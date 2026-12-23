@@ -1,0 +1,11 @@
+{
+  "$comentario": "Registo de diplomas e certificados emitidos pelo Centro. Cada registo está cifrado com o ID da credencial e só se abre com ele (ver lib/diplomas.mjs). Acrescentar com: node tools/registar-certificado.mjs",
+  "entidadeFormadora": "Centro de Formação em Carpintaria e Construção em Madeira",
+  "registos": [
+    {
+      "chave": "Xoz9SqwOW6qUsI6xIcBsrKIAJYKZwxi4ACMnXRQmM8w",
+      "iv": "zk1EfqQugK3ciI4C",
+      "dados": "JKGV+uvalurHblTkZHrTH3spYMpyH+Us8gqiKo1jTpouw1cbDg+yRs84Z7le1TSyuq2z2JLDi+dZFBGgMDQLwugbhpeDMtsrZXDb2gVcscDgPm8scONwvUo7sx35QAP4QSWwrnEc9ZEGJKY0KIfNaimx/22aXMjZVJgaPbMZd2KmKoZs/Qk7JWDTy1a+/4wFgOPrG0O2m1suBlf7vq9YJCy2g5y9lyypGsVw4vHYQlDpANEC3qfbFlEkIEYYWJFZEuaPqJaCyR6j66fL11u81Zx5eA+l2gcqaztHKxIWPhYACkvQKzKXVXWuISBRBw5WQkbp1IiuP4xlEeRFIQi7jqo6QaJqR6Ba5H0XEz5acZi8/EDVq8xdKg5ynF0CF/lwtaQ4A+cJShPVkyDPv5yRunmq50SPdajBg7b4KeXfIM3i6sSGxi0yo8ghTwv/cAegQ4qtwZZutPTCCXZbZdBggdJXiiPnV4HRONr87r8Evb/pOasaz/F20GBzRDiNNISUj+qPjdEKRG3CwF9+w0G0Q5VI6dy6kDQ07PfXobjlPZ7xwNt/GY70tlERfcll6aUSUjFL0qvU8VvNq9ZxGMa8U0pU3AJO8Ds4l6pTx2O8MBhM1CIHNFhAB2KpFKm7M5aAEwc/oCWYeEsS7v+cQbLC9jBONm6O5vcw9yyfGts2v3Kk4QCBbR045N6nesKWvXIVwC3BZSXPbYcE74s+Q3w7tZox+DARq3MyVe/6KFVR6qdCZMdRFh+cpu9ZLUmLMrspJHulfIxP4RauQHcTjlUhLqzezlVnBYl96MS2KJy2"
+    }
+  ]
+}

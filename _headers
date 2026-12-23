@@ -1,0 +1,8 @@
+# Endereco temporario do Cloudflare: nao indexar
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

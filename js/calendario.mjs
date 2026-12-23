@@ -1,0 +1,267 @@
+// Calendário do Centro: as datas não estão escritas nas páginas, saem destas regras.
+// Cada evento repete-se todos os anos (ex.: Dia Aberto = 3.º sábado de março), por isso o site
+// mostra sempre as próximas datas e as notícias mais recentes, seja qual for o dia em que é aberto.
+//
+// calcular(agora) devolve { nome-do-espaço: html } para cada elemento com data-cal="nome".
+// Usado em três sítios, com o mesmo resultado:
+//   functions/_middleware.js  no servidor, antes de a página sair (quem lê o HTML já vê as datas certas)
+//   js/datas.mjs              no navegador (página guardada em cache de um dia anterior)
+//   tools/calendario.mjs      grava as datas de hoje nos ficheiros .html (pré-visualização local)
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const DIA_SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const DOM = 0, SEG = 1, SEX = 5, SAB = 6;
+const DIA = 86400000;
+const FUNDACAO = 2001;
+
+// ---------- datas (sempre em UTC, para não haver horas de verão pelo meio) ----------
+const D = (a, m, d) => Date.UTC(a, m - 1, d);
+const ano = (t) => new Date(t).getUTCFullYear();
+const mes = (t) => new Date(t).getUTCMonth() + 1;
+const dia = (t) => new Date(t).getUTCDate();
+const semana = (t) => new Date(t).getUTCDay();
+// n.º dia da semana do mês (n = 1, 2, 3…)
+const nesimo = (a, m, ds, n) => {
+  const primeiro = D(a, m, 1);
+  return primeiro + (((ds - semana(primeiro) + 7) % 7) + 7 * (n - 1)) * DIA;
+};
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const extenso = (t) => `${dia(t)} de ${MESES[mes(t) - 1]} de ${ano(t)}`;
+const semAno = (t) => `${dia(t)} de ${MESES[mes(t) - 1]}`;
+const curta = (t) => `${String(dia(t)).padStart(2, "0")} ${MES_CURTO[mes(t) - 1]} ${ano(t)}`;
+
+// "hoje" em Lisboa, à meia-noite UTC
+export function hojeEmLisboa(agora = new Date()) {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit" }).format(agora);
+  const [a, m, d] = p.split("-").map(Number);
+  return D(a, m, d);
+}
+
+// ---------- regras do ano ----------
+// curso de aprendizagem: candidaturas de 1 de março a 15 de julho, início na 2.ª segunda-feira de setembro
+const candAbre = (a) => D(a, 3, 1);
+const candFecha = (a) => D(a, 7, 15);
+const inicioCurso = (a) => nesimo(a, 9, SEG, 2);
+// Dia Aberto: 3.º sábado de março, das 10h às 13h
+const diaAberto = (a) => nesimo(a, 3, SAB, 3);
+// plano de formação contínua do ano seguinte: publicado na 2.ª sexta-feira de dezembro
+const planoPublicado = (a) => nesimo(a, 12, SEX, 2);
+
+// formação contínua: turmas de janeiro a julho do ano do plano
+const CONTINUA = [
+  { id: "fc-leitura", nome: "Leitura de desenho técnico para carpintaria", horas: 25, regime: "pós-laboral", data: (a) => nesimo(a, 1, SEG, 2) },
+  { id: "fc-seguranca", nome: "Segurança e saúde no trabalho", horas: 25, regime: "pós-laboral", data: (a) => nesimo(a, 1, SEG, 3) },
+  { id: "fc-socorros", nome: "Primeiros socorros", horas: 25, regime: "pós-laboral", data: (a) => nesimo(a, 2, SEG, 1) },
+  { id: "fc-afiacao", nome: "Afiação e manutenção de ferramentas", horas: 16, regime: "sábados", data: (a) => nesimo(a, 2, SAB, 1) },
+  { id: "fc-sketchup", nome: "Introdução ao SketchUp para carpinteiros", horas: 50, regime: "pós-laboral", data: (a) => nesimo(a, 6, SEG, 2) },
+  { id: "fc-altura", nome: "Trabalhos em altura e montagem de andaimes", horas: 16, regime: "sábados", data: (a) => nesimo(a, 6, SAB, 1) },
+  { id: "fc-acabamento", nome: "Tratamento e acabamento da madeira", horas: 40, regime: "pós-laboral", data: (a) => nesimo(a, 7, SEG, 1) },
+];
+
+// a próxima data (hoje incluído) de uma regra anual
+const proxima = (regra, hoje) => {
+  for (let a = ano(hoje) - 1; a <= ano(hoje) + 1; a++) if (regra(a) >= hoje) return regra(a);
+};
+// a última data já passada (hoje incluído)
+const ultima = (regra, hoje) => {
+  for (let a = ano(hoje) + 1; a >= ano(hoje) - 1; a--) if (regra(a) <= hoje) return regra(a);
+};
+
+// ---------- notícias: cada uma volta todos os anos, na mesma altura ----------
+const NOTICIAS = [
+  {
+    id: "plano",
+    data: planoPublicado,
+    img: "noticia-formacao-continua.jpg",
+    alt: "Parede de ferramentas elétricas arrumadas em painel",
+    titulo: (a) => `Publicado o plano de formação contínua para ${a + 1}`,
+    resumo: () => "Dez cursos curtos, com dois novos: madeira lamelada e eficiência energética em casas de madeira.",
+    texto: () => [
+      "São dez cursos curtos, de 16 a 50 horas, em pós-laboral ou ao sábado. Há dois novos: introdução à madeira lamelada e aos painéis CLT, e isolamento e eficiência energética em casas de madeira.",
+      'As primeiras turmas começam em janeiro. As inscrições já estão abertas na página de <a href="formacao-continua.html">formação contínua</a>.',
+    ],
+  },
+  {
+    id: "exposicao",
+    data: (a) => nesimo(a, 11, SEX, 4),
+    img: "noticia-exposicao.jpg",
+    alt: "Mesa de jantar em madeira maciça com cadeiras",
+    titulo: () => "Exposição de trabalhos recebeu mais de 400 visitantes",
+    resumo: () => "Mesas, escadas, portas e uma maqueta de cobertura: a oficina esteve aberta ao público durante uma semana.",
+    texto: () => [
+      "Durante uma semana, a oficina abriu ao público com peças dos formandos do curso de aprendizagem e das especializações: mesas, escadas por medida, portas almofadadas e uma maqueta de cobertura à escala 1:5.",
+      'Muitos visitantes eram empresas à procura de formandos para a formação em contexto de trabalho. Algumas das peças estão agora na página de <a href="trabalhos.html">trabalhos dos formandos</a>.',
+    ],
+  },
+  {
+    id: "visita-cobertura",
+    data: (a) => nesimo(a, 10, SEX, 3),
+    img: "noticia-visita-cobertura.jpg",
+    alt: "Estrutura de cobertura em madeira, com as asnas montadas",
+    titulo: () => "Visita de estudo: uma cobertura de madeira em obra",
+    resumo: () => "A turma do 2.º período viu de perto a montagem de asnas numa moradia e falou com a equipa da obra.",
+    texto: () => [
+      "A turma do 2.º período passou uma manhã numa moradia em construção para ver a montagem das asnas e das madres, o contraventamento e as ligações metálicas.",
+      "De volta à oficina, cada grupo desenhou e montou uma asna à escala, com as mesmas ligações.",
+    ],
+  },
+  {
+    id: "diplomas",
+    data: (a) => nesimo(a, 7, SEX, 3),
+    img: "noticia-diplomas.jpg",
+    alt: "Formandos e formador a trabalhar num pavilhão de oficina",
+    titulo: (a) => `Entrega de diplomas à turma de ${a - 3}–${a}`,
+    resumo: () => "Doze formandos terminaram o curso de aprendizagem; nove já tinham contrato de trabalho no dia da entrega.",
+    texto: () => [
+      "Doze formandos terminaram o curso de aprendizagem. Nove já tinham contrato de trabalho no dia da entrega, quase todos na empresa onde fizeram a formação em contexto de trabalho.",
+      "A cerimónia foi na oficina, entre as bancadas, com as famílias e os formadores.",
+    ],
+  },
+  {
+    id: "casa-madeira",
+    data: (a) => nesimo(a, 5, SEX, 4),
+    img: "noticia-casa-madeira.jpg",
+    alt: "Estrutura de uma casa de madeira num terreno, ao pôr do sol",
+    titulo: () => "Especialização em casas de madeira: estrutura montada em cinco dias",
+    resumo: () => "Os formandos montaram a estrutura de um anexo de 30 m², das paredes à cobertura, como prova final do curso.",
+    texto: () => [
+      "Os formandos da especialização em Construção de Casas em Madeira montaram a estrutura de um anexo de 30 m², das paredes à cobertura, num terreno cedido por um antigo formando.",
+      "Foi a prova final do curso: cada formando ficou responsável por uma parte da obra.",
+    ],
+  },
+  {
+    id: "dia-aberto-visitas",
+    // segunda-feira a seguir ao Dia Aberto
+    data: (a) => diaAberto(a) + 2 * DIA,
+    img: "noticia-dia-aberto-visitantes.jpg",
+    alt: "Visitante a cortar uma tábua na serra de esquadria, ao ar livre",
+    titulo: (a) => `Dia Aberto ${a}: mais de 250 visitantes na oficina`,
+    resumo: () => "Jovens, pais e adultos a pensar mudar de profissão experimentaram serrar, aplainar e montar uma ligação.",
+    texto: () => [
+      "Jovens, pais e adultos a pensar mudar de profissão passaram a manhã de sábado na oficina. Muitos experimentaram pela primeira vez a serra de esquadria, a plaina e o formão, e levaram para casa uma ligação feita por eles.",
+      'Na conversa sobre o curso de aprendizagem, as perguntas foram sobre a formação em empresa, os apoios e o que se faz depois. As respostas estão nas <a href="faq.html">perguntas frequentes</a>.',
+    ],
+  },
+];
+
+// ---------- HTML ----------
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ld = (obj) => JSON.stringify(obj).replace(/</g, "\\u003c");
+
+function agenda(hoje) {
+  const fim = hoje + 365 * DIA;
+  const itens = [];
+  const junta = (t, i) => { if (t >= hoje && t < fim) itens.push({ t, ...i }); };
+  for (let a = ano(hoje); a <= ano(hoje) + 1; a++) {
+    for (const c of CONTINUA) {
+      const t = c.data(a);
+      const aberto = hoje >= planoPublicado(a - 1);
+      junta(t, { href: "formacao-continua.html", titulo: c.nome, sub: `${c.horas} horas · ${c.regime}`, est: aberto ? "Inscrições abertas" : "Em breve" });
+    }
+    junta(candAbre(a), { href: "curso-carpinteiro-de-construcao.html", ev: true, titulo: "Abrem as candidaturas ao curso de aprendizagem", sub: `Turma de setembro · até ${semAno(candFecha(a))}`, est: "Candidaturas" });
+    if (hoje >= candAbre(a)) junta(candFecha(a), { href: "inscricao.html", ev: true, titulo: "Último dia de candidaturas ao curso de aprendizagem", sub: `Turma que começa a ${semAno(inicioCurso(a))}`, est: "Candidaturas" });
+    junta(diaAberto(a), { href: "noticias.html#dia-aberto", ev: true, titulo: "Dia Aberto na oficina", sub: "Sábado, das 10h às 13h · entrada livre", est: "Evento" });
+    junta(inicioCurso(a), { href: "curso-carpinteiro-de-construcao.html", titulo: "Início do curso de aprendizagem", sub: "3 períodos · 3200 horas · diurno", est: "Nova turma" });
+    junta(planoPublicado(a), { href: "formacao-continua.html", ev: true, titulo: `Publicação do plano de formação contínua ${a + 1}`, sub: "Cursos curtos de janeiro a julho", est: "Novidade" });
+  }
+  return itens.sort((x, y) => x.t - y.t);
+}
+
+const itemAgenda = (i, aqui) =>
+  `<a href="${aqui && i.href.startsWith("noticias.html#") ? i.href.slice(13) : i.href}"><span class="dt${i.ev ? " ev" : ""}"><time datetime="${iso(i.t)}"><b>${String(dia(i.t)).padStart(2, "0")}</b><small>${MES_CURTO[mes(i.t) - 1]} ${ano(i.t)}</small></time></span><span><h3>${esc(i.titulo)}</h3><p>${esc(i.sub)}</p></span><span class="est${i.ev ? " ev" : ""}">${esc(i.est)}</span></a>`;
+
+function noticias(hoje) {
+  return NOTICIAS.map((n) => {
+    const t = ultima(n.data, hoje);
+    return { ...n, t, a: ano(t) };
+  }).sort((x, y) => y.t - x.t);
+}
+
+function promoPrincipal(hoje) {
+  const da = proxima(diaAberto, hoje);
+  const a = ano(hoje);
+  const img = '<img src="img/fotos/dia-aberto-pavilhao.jpg" alt="Pavilhão da oficina com bancadas e madeira empilhada" loading="lazy">';
+  if ((da - hoje) / DIA <= 150)
+    return `<a href="noticias.html#dia-aberto">${img}<span class="kick">Agenda · ${DIA_SEMANA[semana(da)]}, <time datetime="${iso(da)}">${semAno(da)}</time></span><b>Dia Aberto ${ano(da)}: venha ver a oficina a trabalhar</b><span class="txt">Conheça os formadores, experimente as ferramentas e veja os trabalhos dos formandos.</span><span class="mais">Saber mais &rarr;</span></a>`;
+  if (hoje >= candAbre(a) && hoje <= candFecha(a))
+    return `<a href="curso-carpinteiro-de-construcao.html">${img}<span class="kick">Candidaturas abertas · até <time datetime="${iso(candFecha(a))}">${semAno(candFecha(a))}</time></span><b>Curso de aprendizagem: nova turma em setembro</b><span class="txt">12.º ano e nível 4 em Marcenaria e Carpintaria. Começa a ${semAno(inicioCurso(a))}.</span><span class="mais">Ver o curso &rarr;</span></a>`;
+  if (hoje < inicioCurso(a))
+    return `<a href="curso-carpinteiro-de-construcao.html">${img}<span class="kick">Nova turma · <time datetime="${iso(inicioCurso(a))}">${semAno(inicioCurso(a))}</time></span><b>O curso de aprendizagem começa em setembro</b><span class="txt">As candidaturas fecharam a ${semAno(candFecha(a))}. Fale connosco se ainda quer entrar: pode haver vagas.</span><span class="mais">Ver o curso &rarr;</span></a>`;
+  return `<a href="noticias.html#dia-aberto">${img}<span class="kick">Agenda · ${DIA_SEMANA[semana(da)]}, <time datetime="${iso(da)}">${semAno(da)}</time></span><b>Dia Aberto ${ano(da)}: venha ver a oficina a trabalhar</b><span class="txt">Conheça os formadores, experimente as ferramentas e veja os trabalhos dos formandos.</span><span class="mais">Saber mais &rarr;</span></a>`;
+}
+
+function promoPlano(hoje) {
+  const a = ano(hoje);
+  if (hoje >= planoPublicado(a))
+    return `<a class="liso" href="formacao-continua.html"><span class="kick">Já publicado</span><b>Plano de Formação Contínua ${a + 1}</b><span class="txt">Dez cursos curtos, em pós-laboral ou ao sábado, de janeiro a julho.</span><span class="mais">Ver o plano &rarr;</span></a>`;
+  if (mes(hoje) <= 6)
+    return `<a class="liso" href="formacao-continua.html"><span class="kick">Inscrições abertas</span><b>Plano de Formação Contínua ${a}</b><span class="txt">Cursos curtos em pós-laboral ou ao sábado, até julho.</span><span class="mais">Ver o plano &rarr;</span></a>`;
+  return `<a class="liso" href="formacao-continua.html"><span class="kick">Em preparação</span><b>Plano de Formação Contínua ${a + 1}</b><span class="txt">Sai a ${semAno(planoPublicado(a))}: cursos curtos de janeiro a julho, em pós-laboral ou ao sábado.</span><span class="mais">Ver os cursos &rarr;</span></a>`;
+}
+
+function inicioTexto(hoje, rotulo) {
+  const a = ano(hoje);
+  const ini = proxima(inicioCurso, hoje);
+  const ai = ano(ini);
+  const b = rotulo ? "<b>Início:</b> " : "";
+  if (ai === a && hoje >= candAbre(a) && hoje <= candFecha(a))
+    return `${b}${extenso(ini)}. Candidaturas abertas até ${extenso(candFecha(a))}.`;
+  if (ai === a && hoje > candFecha(a))
+    return `${b}${extenso(ini)}. As candidaturas fecharam a ${semAno(candFecha(a))}; pergunte-nos se ainda há vagas. A turma seguinte abre candidaturas a ${extenso(candAbre(a + 1))}.`;
+  return `${b}${extenso(ini)}. Candidaturas de ${semAno(candAbre(ai))} a ${extenso(candFecha(ai))}.`;
+}
+
+export function calcular(agora = new Date()) {
+  const hoje = hojeEmLisboa(agora);
+  const out = {};
+  const ag = agenda(hoje);
+  out["agenda-curta"] = ag.slice(0, 6).map((i) => itemAgenda(i)).join("");
+  out["agenda"] = ag.slice(0, 10).map((i) => itemAgenda(i, true)).join("");
+  out["promo"] = promoPrincipal(hoje) + promoPlano(hoje);
+  out["anos"] = `${ano(hoje) - FUNDACAO} anos`;
+
+  const ns = noticias(hoje);
+  out["noticias-curtas"] = ns.slice(0, 3).map((n) =>
+    `<div class="card"><img src="img/fotos/${n.img}" alt="${esc(n.alt)}" loading="lazy"><div><span class="tag">Notícia</span><time class="data" datetime="${iso(n.t)}">${extenso(n.t)}</time><h3 style="margin-top:6px"><a href="noticias.html#${n.id}">${esc(n.titulo(n.a))}</a></h3><p>${esc(n.resumo(n.a))}</p><a href="noticias.html#${n.id}">Ler mais</a></div></div>`).join("");
+  out["noticias"] = ns.map((n) =>
+    `<article class="noticia" id="${n.id}"><img src="img/fotos/${n.img}" alt="${esc(n.alt)}" loading="lazy"><div><span class="tag">Notícia</span> <time class="data" datetime="${iso(n.t)}">· ${extenso(n.t)}</time><h2>${esc(n.titulo(n.a))}</h2>${n.texto(n.a).map((p) => `<p>${p}</p>`).join("")}</div></article>`).join("");
+
+  const da = proxima(diaAberto, hoje);
+  out["da-kick"] = `Evento · ${DIA_SEMANA[semana(da)]}, <time datetime="${iso(da)}T10:00">${extenso(da)}</time> · 10h–13h`;
+  out["da-titulo"] = `Dia Aberto ${ano(da)}`;
+
+  out["curso-inicio"] = inicioTexto(hoje, true);
+  out["faq-inicio"] = `A próxima turma do curso de aprendizagem começa a ${inicioTexto(hoje, false)} As datas dos cursos curtos estão na <a href="noticias.html">agenda</a>. Pode deixar já a sua <a href="inscricao.html">pré-inscrição</a>, sem compromisso.`;
+
+  for (const c of CONTINUA) {
+    const t = proxima(c.data, hoje);
+    out[c.id] = `<time datetime="${iso(t)}">${curta(t)}</time>`;
+  }
+
+  const ini = proxima(inicioCurso, hoje);
+  const morada = { "@type": "Place", name: "Centro de Formação em Carpintaria e Construção em Madeira", address: { "@type": "PostalAddress", streetAddress: "R. do Cruzeiro", postalCode: "1300-332", addressLocality: "Lisboa", addressCountry: "PT" } };
+  out["ld-eventos"] = ld({
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `Dia Aberto ${ano(da)}`,
+    startDate: `${iso(da)}T10:00:00`,
+    endDate: `${iso(da)}T13:00:00`,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    isAccessibleForFree: true,
+    location: morada,
+    organizer: { "@type": "EducationalOrganization", name: "Centro de Formação em Carpintaria e Construção em Madeira", url: "https://cfccm.pt/" },
+  });
+  out["ld-curso"] = ld({
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: "Técnico/a de Marcenaria e Carpintaria",
+    description: "Curso de aprendizagem de dupla certificação: 12.º ano e nível 4 do Quadro Nacional de Qualificações (referencial 543RA087).",
+    courseCode: "543RA087",
+    educationalCredentialAwarded: "12.º ano e nível 4 do QNQ",
+    provider: { "@type": "EducationalOrganization", name: "Centro de Formação em Carpintaria e Construção em Madeira", url: "https://cfccm.pt/" },
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Onsite", startDate: iso(ini), location: morada },
+  });
+  return out;
+}

@@ -1,0 +1,37 @@
+# Publishes the site to Cloudflare Pages on every push to main (and on manual run).
+# Needs the repo secrets CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check every page has the shared header and footer (partes/)
+        run: node tools/partes.mjs --verificar
+
+      - name: Copy only the site files (no .git, .github, README, diploma list, lib, partes, tools, functions source)
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='README.md' --exclude='.gitignore' --exclude='data' --exclude='tools' --exclude='functions' --exclude='lib' --exclude='partes' ./ _site/
+
+      - name: Deploy to Cloudflare Pages
+        # Run from the repo root so wrangler bundles ./functions (with data/diplomas.json, encrypted, and js/calendario.mjs inside it).
+        # Pinned: the token below must not run whatever wrangler npm has today.
+        run: npx --yes wrangler@4.147.0 pages deploy _site --project-name "${{ github.event.repository.name }}" --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
