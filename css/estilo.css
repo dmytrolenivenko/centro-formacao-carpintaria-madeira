@@ -1152,49 +1152,6 @@ table.plano tr.sec th:last-child {
   text-transform: none;
 }
 
-/* Rodapé: logótipos do IEFP e da DGERT na linha do logótipo do Centro, à direita, na mesma altura (46px) */
-footer .fc {
-  flex-wrap: wrap;
-}
-
-footer .fc .fp {
-  display: flex;
-  gap: 10px;
-  margin-left: auto;
-}
-
-footer .fc .fp a {
-  display: block;
-  background: #fff;
-  padding: 5px 10px;
-}
-
-footer .fc .fp img {
-  display: block;
-  width: auto;
-  height: 36px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-footer .fc > div:not(.fp) {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-/* telemóvel: os logótipos descem para baixo do texto, alinhados com ele */
-@media (max-width: 800px) {
-  footer .fc .fp {
-    margin-left: 60px;
-  }
-}
-
-footer .fc .fp a:focus-visible {
-  outline: 2px solid #cfe3d4;
-  outline-offset: 2px;
-}
-
 /* Títulos das colunas do rodapé */
 footer h2.fh {
   color: #fff;
