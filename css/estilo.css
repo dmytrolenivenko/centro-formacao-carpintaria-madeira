@@ -1723,6 +1723,18 @@ nav a.nav-cta:hover {
   object-fit: cover;
 }
 
+.equipa .ini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 280px;
+  background: #eef0e6;
+  color: #2f6b4a;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
 .equipa article > div {
   padding: 18px 20px 20px;
 }
@@ -2106,6 +2118,10 @@ nav a.nav-cta:hover {
   .novidades form {
     flex-direction: column;
   }
+}
+
+.fundador.so-texto {
+  grid-template-columns: 1fr;
 }
 
 .voz-larga.so-texto {

@@ -85,8 +85,8 @@ const NOTICIAS = [
     id: "dia-aberto-visitas",
     // segunda ou terça a seguir ao Dia Aberto
     data: (a) => diaAberto(a) + entre("da-d", a, 2, 3) * DIA,
-    img: "noticia-dia-aberto-visitantes.jpg",
-    alt: "Visitante a cortar uma tábua na serra de esquadria, ao ar livre",
+    img: "oficina-centro-encaixes.jpg",
+    alt: "Pernas e travessas com espigas e respigas, em montagem na oficina",
     titulo: (a) => `Dia Aberto ${a}: ${entre("da", a, 17, 29) * 10} visitantes na oficina`,
     resumo: () => "Jovens, pais e adultos a pensar mudar de profissão experimentaram serrar, aplainar e montar uma ligação.",
     texto: () => [
@@ -127,8 +127,8 @@ const NOTICIAS = [
   {
     id: "visita-cobertura",
     data: (a) => (tema(a) === 1 ? nesimo(a, 10, SEG, 2) + entre("vc-d", a, 1, 3) * DIA : null),
-    img: "noticia-visita-cobertura.jpg",
-    alt: "Estrutura de cobertura em madeira, com as asnas montadas",
+    img: "asna-apoio-ferragens.jpg",
+    alt: "Apoio de uma asna antiga com ferragens, sobre uma parede de pedra",
     titulo: () => "Visita de estudo: uma cobertura de madeira em obra",
     resumo: () => "A turma do 2.º período viu de perto a montagem de asnas numa moradia e falou com a equipa da obra.",
     texto: () => [
