@@ -8,6 +8,13 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Lora";
+  src: url("../fonts/lora-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }
@@ -340,7 +347,7 @@ nav a:hover {
 
 .aud h3 {
   margin: 0 0 8px;
-  font: 600 25px/1.2 "Open Sans", "Segoe UI", Arial, sans-serif;
+  font: 600 25px/1.2 "Lora", Georgia, serif;
   color: #222;
   padding-right: 14px;
 }
@@ -371,11 +378,21 @@ nav a:hover {
   background: #24533a;
 }
 
-h2,
-.page h1,
-.card h3,
 .logo {
   font-family: "Open Sans", "Segoe UI", Arial, sans-serif;
+}
+
+/* Títulos em Lora (serifa clássica); o texto corrido fica em Open Sans */
+h1,
+h2,
+h3,
+.page h1,
+.card h3,
+.slide .cap b,
+blockquote {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .tag {
@@ -1422,6 +1439,8 @@ nav a.nav-cta:hover {
 }
 
 .promo b {
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
   font-size: 26px;
   line-height: 1.15;
   display: block;
@@ -1829,8 +1848,8 @@ nav a.nav-cta:hover {
 
 .instal {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: 220px 220px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 320px;
   gap: 12px;
   margin-top: 20px;
 }
@@ -1839,14 +1858,6 @@ nav a.nav-cta:hover {
   margin: 0;
   position: relative;
   overflow: hidden;
-}
-
-.instal figure:first-child {
-  grid-row: span 2;
-}
-
-.instal figure:last-child {
-  grid-column: span 2;
 }
 
 .instal img {
@@ -2314,17 +2325,8 @@ nav a.nav-cta:hover {
   }
 
   .instal {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 200px 140px 140px;
-  }
-
-  .instal figure:first-child {
-    grid-column: span 2;
-    grid-row: auto;
-  }
-
-  .instal figure:last-child {
-    grid-column: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: 220px 220px;
   }
 
   .obras {
@@ -2810,5 +2812,294 @@ nav a.nav-cta:hover {
   .cred-nota {
     margin-top: 10px;
     font-size: 11px;
+  }
+}
+
+/* ---- Páginas de curso: secções de detalhe ---- */
+.sec-curso {
+  margin-top: 40px;
+  padding: 0;
+}
+
+.sec-curso > p.intro {
+  max-width: 760px;
+}
+
+/* Os 3 anos do curso: um cartão por período, com uma barra Centro / empresa */
+.anos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 18px 0 8px;
+}
+
+.anos > div {
+  background: #fff;
+  border: 1px solid #d9dccf;
+  border-top: 4px solid #2f6b4a;
+  padding: 18px 20px 20px;
+}
+
+.anos .ano {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #8a5a2b;
+}
+
+.anos h3 {
+  margin: 4px 0 10px;
+  font-size: 21px;
+  color: #24402f;
+}
+
+.anos ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: #3b3530;
+  font-size: 15px;
+}
+
+.anos li {
+  margin: 3px 0;
+}
+
+.barra {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+
+.barra i {
+  display: block;
+  height: 100%;
+}
+
+.barra .c {
+  background: #2f6b4a;
+}
+
+.barra .e {
+  background: #c8923c;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+  color: #6b6258;
+  margin: 6px 0 0;
+}
+
+.legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: #2f6b4a;
+}
+
+.legenda span.e::before {
+  background: #c8923c;
+}
+
+/* Uma semana no curso */
+.semana {
+  display: grid;
+  grid-template-columns: 110px repeat(5, 1fr);
+  gap: 6px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+
+.semana > b,
+.semana > span {
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #d9dccf;
+}
+
+.semana > b {
+  background: #eef1ea;
+  color: #24402f;
+  font-weight: 700;
+}
+
+.semana > span small {
+  display: block;
+  color: #6b6258;
+  font-size: 12px;
+}
+
+.semana .of {
+  border-left: 4px solid #2f6b4a;
+}
+
+.semana .sc {
+  border-left: 4px solid #3a7ca5;
+}
+
+.semana .ci {
+  border-left: 4px solid #c8923c;
+}
+
+/* Apoios e o que está incluído */
+.apoios {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 16px 0 8px;
+}
+
+.apoios > div {
+  background: #fff;
+  border: 1px solid #d9dccf;
+  padding: 18px;
+}
+
+.apoios svg {
+  width: 34px;
+  height: 34px;
+  color: #2f6b4a;
+  margin-bottom: 8px;
+}
+
+.apoios b {
+  display: block;
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #24402f;
+  margin-bottom: 4px;
+}
+
+.apoios p {
+  margin: 0;
+  font-size: 15px;
+  color: #3b3530;
+}
+
+/* Passos numerados em linha (prova final, como decorre) */
+.passos {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 14px;
+  counter-reset: passo;
+  margin: 16px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.passos li {
+  counter-increment: passo;
+  background: #fff;
+  border: 1px solid #d9dccf;
+  padding: 18px 18px 18px 64px;
+  position: relative;
+}
+
+.passos li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2f6b4a;
+  color: #fff;
+  font: 700 16px/32px "Lora", Georgia, serif;
+  text-align: center;
+}
+
+.passos b {
+  display: block;
+  color: #24402f;
+  margin-bottom: 4px;
+}
+
+.passos span {
+  font-size: 15px;
+  color: #3b3530;
+}
+
+/* Perguntas do curso (details) */
+.perguntas details {
+  background: #fff;
+  border: 1px solid #d9dccf;
+  padding: 0 18px;
+  margin: 0 0 8px;
+}
+
+.perguntas summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+  color: #24402f;
+}
+
+.perguntas details p {
+  margin: 0 0 14px;
+}
+
+@media (max-width: 1000px) {
+  .apoios {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .anos,
+  .passos {
+    grid-template-columns: 1fr;
+  }
+
+  .semana {
+    grid-template-columns: 1fr;
+  }
+
+  .semana > b.h {
+    display: none;
+  }
+
+  .semana > b.dia {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .apoios {
+    grid-template-columns: 1fr;
+  }
+}
+
+.legenda span.s::before {
+  background: #3a7ca5;
+}
+
+.semana small.q {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .semana > b.h {
+    display: none;
+  }
+
+  .semana small.q {
+    display: block;
+    font-weight: 700;
+    color: #8a5a2b;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: 11px;
+    margin-bottom: 2px;
   }
 }

@@ -88,7 +88,7 @@ const registo = { estado: "valido", titular, tipo, qualificacao };
 if (nivelQNQ) registo.nivelQNQ = nivelQNQ;
 // o curso de 3 anos corresponde a este referencial do Catálogo Nacional de Qualificações
 if (nivelQNQ === 4 && qualificacao === "Carpintaria e Marcenaria") {
-  registo.referencialCNQ = { codigo: "543RA087", designacao: "Técnico/a de Marcenaria e Carpintaria" };
+  registo.referencialCNQ = { designacao: "Técnico/a de Marcenaria e Carpintaria" };
   registo.areaFormacao = { codigo: "543", designacao: "Materiais (Indústrias da Madeira, Cortiça, Papel, Plástico, Vidro e Outros)" };
 }
 if (cargaHorariaHoras) registo.cargaHorariaHoras = cargaHorariaHoras;

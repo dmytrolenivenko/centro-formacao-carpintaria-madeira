@@ -65,8 +65,8 @@ const proxima = (regra, hoje) => {
 };
 
 // ---------- notícias ----------
-// Quatro por ano: três que todos os anos acontecem (Dia Aberto, diplomas, plano de formação contínua)
-// e uma reportagem que roda entre três temas, um por ano. Os números mudam de ano para ano
+// Todos os anos: Dia Aberto, nova turma, empresas, leitura de desenho, fecho de agosto, diplomas e plano;
+// e duas reportagens que rodam entre três temas cada, uma por ano. Os números mudam de ano para ano
 // (sempre os mesmos para o mesmo ano), para que as notícias de anos diferentes não sejam iguais.
 const sorteio = (chave, a) => {
   let h = 2166136261;
@@ -86,8 +86,8 @@ const NOTICIAS = [
     // segunda ou terça a seguir ao Dia Aberto
     data: (a) => diaAberto(a) + entre("da-d", a, 2, 3) * DIA,
     img: "oficina-centro-encaixes.jpg",
-    alt: "Pernas e travessas com espigas e respigas, em montagem na oficina",
-    titulo: (a) => `Dia Aberto ${a}: ${entre("da", a, 17, 29) * 10} visitantes na oficina`,
+    alt: "Pernas e travessas com furos e respigas, em montagem na oficina",
+    titulo: (a) => `Dia Aberto ${a}: ${entre("da", a, 8, 14) * 10} visitantes na oficina`,
     resumo: () => "Jovens, pais e adultos a pensar mudar de profissão experimentaram serrar, aplainar e montar uma ligação.",
     texto: () => [
       "Jovens, pais e adultos a pensar mudar de profissão passaram a manhã de sábado na oficina. Muitos experimentaram pela primeira vez a serra de esquadria, a plaina e o formão, e levaram para casa uma ligação feita por eles.",
@@ -109,8 +109,8 @@ const NOTICIAS = [
   {
     id: "diplomas",
     data: (a) => nesimo(a, 7, SEG, 3) + entre("dp-d", a, 1, 4) * DIA,
-    img: "noticia-diplomas.jpg",
-    alt: "Formandos e formador a trabalhar num pavilhão de oficina",
+    img: "oficina-centro-grampos.jpg",
+    alt: "O pavilhão da oficina do Centro, onde foi a entrega dos diplomas",
     titulo: (a) => `Entrega de diplomas à turma de ${a - 3}–${a}`,
     resumo: (a) => {
       const n = entre("dp", a, 11, 16), c = n - entre("dp-c", a, 2, 5);
@@ -127,8 +127,8 @@ const NOTICIAS = [
   {
     id: "visita-cobertura",
     data: (a) => (tema(a) === 1 ? nesimo(a, 10, SEG, 2) + entre("vc-d", a, 1, 3) * DIA : null),
-    img: "asna-apoio-ferragens.jpg",
-    alt: "Apoio de uma asna antiga com ferragens, sobre uma parede de pedra",
+    img: "telhados-estruturas-04.jpg",
+    alt: "Asnas e madres de madeira de uma cobertura, vistas de baixo",
     titulo: () => "Visita de estudo: uma cobertura de madeira em obra",
     resumo: () => "A turma do 2.º período viu de perto a montagem de asnas numa moradia e falou com a equipa da obra.",
     texto: () => [
@@ -160,6 +160,93 @@ const NOTICIAS = [
       'As primeiras turmas começam em janeiro. As inscrições já estão abertas na página de <a href="formacao-continua.html">formação contínua</a>.',
     ],
   },
+  {
+    id: "nova-turma",
+    // terça ou quarta da semana em que começa o curso
+    data: (a) => inicioCurso(a) + entre("nt-d", a, 1, 2) * DIA,
+    img: "oficina-centro-bancadas.jpg",
+    alt: "Bancadas da oficina arrumadas, à espera da nova turma",
+    titulo: (a) => `Começou a turma de ${a}–${a + 3} do curso de aprendizagem`,
+    resumo: (a) => `${Cap(POR_EXTENSO[entre("nt", a, 14, 17)])} formandos começaram esta semana. A primeira coisa que se aprende é a segurança.`,
+    texto: (a) => [
+      `${Cap(POR_EXTENSO[entre("nt", a, 14, 17)])} formandos começaram esta semana o curso de aprendizagem. Cada um tem a sua bancada, o seu avental e a sua caixa de ferramentas, que vai usar durante os três anos.`,
+      'Nas primeiras semanas não se liga nenhuma máquina: aprende-se a segurança, a medir, a traçar e a trabalhar à mão. As regras da oficina estão no guia de <a href="guia-ferramentas-seguranca.html">ferramentas e segurança</a>.',
+    ],
+  },
+  {
+    id: "empresas",
+    data: (a) => nesimo(a, 10, SEG, 4) + entre("em-d", a, 1, 3) * DIA,
+    img: "pessoas-a-trabalhar-09.jpg",
+    alt: "Caixilho de pinho em montagem na bancada de uma carpintaria",
+    titulo: (a) => `Mais ${POR_EXTENSO[entre("em", a, 3, 6)]} empresas recebem formandos este ano`,
+    resumo: () => "Carpintarias, fábricas de mobiliário e empresas de coberturas e de casas de madeira.",
+    texto: (a) => [
+      `Este ano juntaram-se ${POR_EXTENSO[entre("em", a, 3, 6)]} empresas às que já recebem formandos nas semanas de formação prática: carpintarias, fábricas de mobiliário e empresas de coberturas e de casas de madeira.`,
+      'Cada formando tem um tutor na empresa, que acompanha o trabalho com o formador do Centro. Se a sua empresa quer receber formandos, veja a página para <a href="empresas.html">empresas</a>.',
+    ],
+  },
+  {
+    id: "leitura-desenho",
+    // a turma de janeiro termina em fevereiro
+    data: (a) => nesimo(a, 2, SEG, 3) + entre("ld-d", a, 1, 3) * DIA,
+    img: "oficina-tracar-esquadro.jpg",
+    alt: "Formador a traçar uma tábua com o esquadro e o lápis de carpinteiro",
+    titulo: () => "Terminou a primeira turma do ano de leitura de desenho técnico",
+    resumo: (a) => `${Cap(POR_EXTENSO[entre("ld", a, 9, 14)])} profissionais, quase todos já carpinteiros, aprenderam a ler plantas, cortes e pormenores.`,
+    texto: (a) => [
+      `${Cap(POR_EXTENSO[entre("ld", a, 9, 14)])} profissionais terminaram o curso de leitura de desenho técnico, em pós-laboral. Quase todos já trabalhavam em carpintaria; muitos diziam que faziam tudo de cabeça e queriam aprender a ler o projeto que chega da obra.`,
+      'Na última sessão, cada um desenhou uma peça que já tinha feito na sua empresa. Os próximos cursos curtos estão no <a href="formacao-continua.html">plano de formação contínua</a>.',
+    ],
+  },
+  {
+    id: "fecho-agosto",
+    // aviso publicado na última semana de julho
+    data: (a) => nesimo(a, 7, SEG, 4) + entre("fa-d", a, 1, 2) * DIA,
+    img: "oficina-serra-fita.jpg",
+    alt: "Mão a guiar uma peça de madeira na serra de fita",
+    titulo: () => "A oficina fecha em agosto para manutenção",
+    resumo: () => "As máquinas são revistas, as lâminas afiadas e a aspiração limpa. A secretaria continua a responder por email.",
+    texto: () => [
+      "Como todos os anos, a oficina fecha em agosto. É o mês em que se revêem as máquinas, se afiam lâminas e fresas, se limpa a aspiração e se arruma a madeira para o ano seguinte.",
+      'A secretaria continua a responder por email e as candidaturas ao curso de aprendizagem que chegaram até julho são todas respondidas antes de setembro. Pode sempre escrever-nos pelos <a href="contactos.html">contactos</a>.',
+    ],
+  },
+  {
+    id: "bancos-escola",
+    data: (a) => (tema(a) === 0 ? nesimo(a, 4, SEG, 4) + entre("be-d", a, 1, 3) * DIA : null),
+    img: "marcenaria-lixar-banco.jpg",
+    alt: "Formanda a lixar o assento de um banco de madeira",
+    titulo: () => "Bancos novos para o recreio da escola do bairro",
+    resumo: (a) => `A turma do 1.º período fez ${POR_EXTENSO[entre("be", a, 6, 10)]} bancos de pinho para a escola básica aqui ao lado.`,
+    texto: (a) => [
+      `A escola básica do bairro pediu ajuda para o recreio e a turma do 1.º período aceitou: ${POR_EXTENSO[entre("be", a, 6, 10)]} bancos de pinho tratado, com ligações de furo e respiga e sem um único parafuso à vista.`,
+      "Foi o primeiro trabalho da turma para fora da oficina. Os bancos foram entregues numa sexta-feira à tarde e os miúdos estrearam-nos no intervalo.",
+    ],
+  },
+  {
+    id: "escada-antiga",
+    data: (a) => (tema(a) === 1 ? nesimo(a, 5, SEG, 3) + entre("ea-d", a, 1, 3) * DIA : null),
+    img: "escada-direita.jpg",
+    alt: "Escada de madeira com balaústres, numa casa antiga",
+    titulo: () => "Reabilitação: uma escada de castanho com mais de cem anos",
+    resumo: () => "Os formandos do 3.º período desmontaram, repararam e voltaram a montar a escada de um prédio antigo.",
+    texto: (a) => [
+      `Os formandos do 3.º período passaram ${POR_EXTENSO[entre("ea", a, 3, 5)]} semanas a reabilitar a escada de castanho de um prédio antigo da cidade. Os degraus gastos foram substituídos, os balaústres partidos foram torneados de novo e o resto ficou como estava.`,
+      'A regra foi trocar só o que estava mesmo estragado. Nenhuma madeira nova foi posta onde a antiga ainda aguentava. Mais sobre o castanho no guia das <a href="guia-madeiras.html#castanho">madeiras que usamos</a>.',
+    ],
+  },
+  {
+    id: "visita-serracao",
+    data: (a) => (tema(a) === 2 ? nesimo(a, 4, SEG, 3) + entre("vs-d", a, 1, 3) * DIA : null),
+    img: "madeira-toros.jpg",
+    alt: "Toros de madeira empilhados no estaleiro de uma serração",
+    titulo: () => "Visita de estudo a uma serração",
+    resumo: () => "Do toro à tábua: a turma do 1.º período viu como se serra, seca e classifica a madeira que usa na oficina.",
+    texto: () => [
+      "A turma do 1.º período passou o dia numa serração do Centro do país. Viram chegar os toros de pinho, a serra a desdobrá-los em tábuas e as pilhas a secar ao ar e na estufa.",
+      'Na volta, já sabiam porque é que uma tábua empena e outra não. Está tudo no guia das <a href="guia-madeiras.html#humidade">madeiras que usamos</a>.',
+    ],
+  },
 ];
 
 // ---------- HTML ----------
@@ -179,6 +266,7 @@ function agenda(hoje) {
     junta(candAbre(a), { href: "curso-carpinteiro-de-construcao.html", ev: true, titulo: "Abrem as candidaturas ao curso de aprendizagem", sub: `Turma de setembro · até ${semAno(candFecha(a))}`, est: "Candidaturas" });
     if (hoje >= candAbre(a)) junta(candFecha(a), { href: "inscricao.html", ev: true, titulo: "Último dia de candidaturas ao curso de aprendizagem", sub: `Turma que começa a ${semAno(inicioCurso(a))}`, est: "Candidaturas" });
     junta(diaAberto(a), { href: "noticias.html#dia-aberto", ev: true, titulo: "Dia Aberto na oficina", sub: "Sábado, das 10h às 13h · entrada livre", est: "Evento" });
+    junta(D(a, 8, 1), { href: "noticias.html", titulo: "Oficina fechada para manutenção", sub: `Durante o mês de agosto · reabre a ${semAno(D(a, 9, 1))}`, est: "Aviso" });
     junta(inicioCurso(a), { href: "curso-carpinteiro-de-construcao.html", titulo: "Início do curso de aprendizagem", sub: "Cerca de 3 anos · 3.775 horas · das 09h30 às 16h30", est: "Nova turma" });
     junta(planoPublicado(a), { href: "formacao-continua.html", ev: true, titulo: `Publicação do plano de formação contínua ${a + 1}`, sub: "Cursos curtos de janeiro a julho", est: "Novidade" });
   }
@@ -279,8 +367,7 @@ export function calcular(agora = new Date()) {
     "@context": "https://schema.org",
     "@type": "Course",
     name: "Técnico/a de Marcenaria e Carpintaria",
-    description: "Curso de aprendizagem de nível 4 do Quadro Nacional de Qualificações (referencial 543RA087), no Centro e em empresas da indústria da madeira e do mobiliário.",
-    courseCode: "543RA087",
+    description: "Curso de aprendizagem de nível 4 do Quadro Nacional de Qualificações, no Centro e em empresas da indústria da madeira e do mobiliário.",
     educationalCredentialAwarded: "Nível 4 do QNQ",
     provider: { "@type": "EducationalOrganization", name: "Centro de Formação em Carpintaria e Construção em Madeira", url: "https://cfccm.pt/" },
     hasCourseInstance: { "@type": "CourseInstance", courseMode: "Onsite", startDate: iso(ini), location: morada },

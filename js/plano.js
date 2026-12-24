@@ -1,4 +1,4 @@
-// Plano de estudos: each part sits behind its own button; nothing is open at first.
+// Plano de estudos: each part sits behind its own button. With several tabs the first one starts open; a single button starts closed.
 (function () {
   document.querySelectorAll(".pl").forEach(function (pl) {
     var bs = pl.querySelectorAll(".pl-b button"), ps = pl.querySelectorAll(".pl-p");
@@ -11,5 +11,6 @@
         if (!open) { b.setAttribute("aria-expanded", "true"); ps[i].hidden = false; }
       });
     });
+    if (bs.length > 1) { bs[0].setAttribute("aria-expanded", "true"); ps[0].hidden = false; }
   });
 })();

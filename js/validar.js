@@ -89,7 +89,7 @@
       ["Designação", c.tipo + (c.nivelQNQ ? " de Nível " + ROMANO[c.nivelQNQ] : "") + " em " + c.qualificacao],
       // os níveis do QNQ correspondem um a um aos do Quadro Europeu de Qualificações
       ["Nível", nivel, nivel ? "Corresponde ao nível " + c.nivelQNQ + " do Quadro Europeu de Qualificações" : ""],
-      ["Referencial", c.referencialCNQ && c.referencialCNQ.designacao, c.referencialCNQ ? "Código " + c.referencialCNQ.codigo + " · Catálogo Nacional de Qualificações" : ""],
+      ["Referencial", c.referencialCNQ && c.referencialCNQ.designacao, ""],
       ["Área de formação", c.areaFormacao && c.areaFormacao.designacao, c.areaFormacao ? "Código " + c.areaFormacao.codigo + " · CNAEF" : ""],
       ["Enquadramento legal", c.enquadramentoLegal],
     ]));
